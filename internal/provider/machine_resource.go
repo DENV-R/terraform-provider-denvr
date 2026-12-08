@@ -3,7 +3,6 @@ package provider
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -72,8 +71,8 @@ func (r *machineResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"lui donne une adresse privée, votre clé SSH et la taille choisie, puis la démarre. Facturée à l'heure au prix de Paramètres, sur la facture du mois suivant " +
 			"(3 €/vCPU, 1 €/Go de mémoire, 0,05 €/Go de disque par mois, tels que lus sur la console).\n\n" +
 			"Depuis Internet, seuls les ports publiés via `denvr_redirections` entrent ; le port 22 n'entre jamais (SSH depuis le réseau privé).\n\n" +
-			"Toute modification de taille ou de système recrée la machine. `terraform destroy` retire la machine de l'état mais NE la détruit PAS sur le socle : " +
-			"la console n'appelle jamais une suppression de machine ; demandez-le à l'équipe (ou fermez l'espace).",
+			"Toute modification de taille ou de système recrée la machine. `terraform destroy` détruit la machine et ses disques sur le socle (irréversible), la facturation s'arrête à l'heure : " +
+			"une machine déjà retirée côté console disparaît simplement de l'état. Le compte a des plafonds (machines, vCPU, mémoire, disque) : une création au-delà est refusée en clair.",
 		Attributes: map[string]schema.Attribute{
 			"id":        schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 			"espace_id": schema.StringAttribute{Required: true, MarkdownDescription: "L'identifiant du `denvr_espace` (prêt).", PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()}},
@@ -176,14 +175,23 @@ func (r *machineResource) Update(ctx context.Context, req resource.UpdateRequest
 }
 
 func (r *machineResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	// 8/12/2026 : terraform destroy DÉTRUIT la machine sur le socle (disques compris, facturation arrêtée à l'heure), par le même
+	// chemin que la console et la CLI ; une machine déjà retirée (404) ne fait pas échouer la destruction.
 	var state machineResourceModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.AddWarning("Machine retirée de l'état, pas du socle",
-		fmt.Sprintf("La console n'appelle jamais une suppression de machine sur le socle : « %s » (vmid %s) reste en place et facturée. Demandez sa destruction à l'équipe DENV-R, ou fermez l'espace.",
-			state.Hostname.ValueString(), state.VMID.ValueString()))
+	var env machineEnvelope
+	err := r.client.do("DELETE", "/espaces/"+state.EspaceID.ValueString()+"/machines/"+state.ID.ValueString()+"/", nil, &env)
+	if err != nil {
+		var apiErr *apiError
+		if errors.As(err, &apiErr) && apiErr.Status == 404 {
+			return
+		}
+		resp.Diagnostics.AddError("Destruction de la machine refusée", err.Error())
+		return
+	}
 }
 
 func (r *machineResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {

@@ -3,6 +3,11 @@
 Les versions suivent `MAJEUR.MINEUR.CORRECTIF`. Une version publiée ne se réécrit jamais :
 un correctif donne une nouvelle version.
 
+## 0.3.0 — 8 décembre 2026
+
+- `denvr_machine` : `terraform destroy` détruit réellement la machine et ses disques sur le socle (DELETE /api/v1/espaces/{id}/machines/{machine_id}/), la facturation s'arrête à l'heure ; une machine déjà retirée ne fait pas échouer la destruction.
+- Le compte a des plafonds (machines, vCPU, mémoire, disque) : une création au-delà est refusée en clair par la console.
+
 ## 0.2.2 — 14 octobre 2026
 
 - Facturation à l'heure dite dans les schémas et la documentation : un espace et une machine

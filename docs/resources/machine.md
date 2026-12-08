@@ -12,7 +12,7 @@ Une machine virtuelle nue dans le réseau privé d'un `denvr_espace` : la consol
 
 Depuis Internet, seuls les ports publiés via `denvr_redirections` entrent ; le port 22 n'entre jamais (SSH depuis le réseau privé).
 
-Toute modification de taille ou de système recrée la machine. `terraform destroy` retire la machine de l'état mais NE la détruit PAS sur le socle : la console n'appelle jamais une suppression de machine ; demandez-le à l'équipe (ou fermez l'espace).
+Toute modification de taille ou de système recrée la machine. `terraform destroy` détruit la machine et ses disques sur le socle (irréversible), la facturation s'arrête à l'heure : une machine déjà retirée côté console disparaît simplement de l'état. Le compte a des plafonds (machines, vCPU, mémoire, disque) : une création au-delà est refusée en clair.
 
 ## Example Usage
 
