@@ -3,6 +3,12 @@
 Les versions suivent `MAJEUR.MINEUR.CORRECTIF`. Une version publiée ne se réécrit jamais :
 un correctif donne une nouvelle version.
 
+## 0.4.0 — 9 décembre 2026
+
+- Vente par site : `denvr_bucket` et `denvr_espace` acceptent `site` (le code d'un site DENV-R en service, ex. `NAN-C01`) ; absent, la console prend le site en service pour cette famille. Un site en cours d'ouverture, inconnu ou qui ne porte pas la fonction est refusé en clair (`400 site_indisponible`). L'attribut se lit sur tout espace ; vide pour un espace créé avant ce choix. Changer de site remplace la ressource.
+- Chaîne de publication : briques GitHub montées en versions Node 24 (checkout 7.0.1, setup-go 7.1.0, import-gpg 7.1.0, goreleaser-action 7.3.0), toujours épinglées par commit.
+- Documentation : le provider est éprouvé avec OpenTofu (section « OpenTofu » du README).
+
 ## 0.3.0 — 8 décembre 2026
 
 - `denvr_machine` : `terraform destroy` détruit réellement la machine et ses disques sur le socle (DELETE /api/v1/espaces/{id}/machines/{machine_id}/), la facturation s'arrête à l'heure ; une machine déjà retirée ne fait pas échouer la destruction.

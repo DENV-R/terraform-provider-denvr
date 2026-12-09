@@ -41,24 +41,26 @@ type bucketResourceModel struct {
 	ObjectLockDays  types.Int64  `tfsdk:"object_locking_days"`
 	ObjectLockMode  types.String `tfsdk:"object_lock_mode"`
 	ImmutabiliteApp types.Bool   `tfsdk:"immutabilite_app"`
+	Site            types.String `tfsdk:"site"`
 }
 
 // Formes de réponse de l'API (superset création + lecture : les noms de champs diffèrent).
 type bucketAPI struct {
-	ID                int64  `json:"id"`
-	BucketID          int64  `json:"bucket_id"`
-	Nom               string `json:"nom"`
-	Offre             string `json:"offre"`
-	OffreCode         string `json:"offre_code"`
-	TailleLimiteTo    int64  `json:"taille_limite_to"`
-	TailleAllouee     int64  `json:"taille_allouee_to"`
-	Versioning        bool   `json:"versioning"`
-	Multisite         bool   `json:"multisite"`
-	ObjectLockJours   int64  `json:"object_lock_jours"`
-	ObjectLockDays    int64  `json:"object_locking_days"`
-	ObjectLockMode    string `json:"object_lock_mode"`
-	ObjectLockEnabled bool   `json:"object_lock_enabled"`
-	Tags              string `json:"tags"`
+	ID                int64   `json:"id"`
+	BucketID          int64   `json:"bucket_id"`
+	Nom               string  `json:"nom"`
+	Offre             string  `json:"offre"`
+	OffreCode         string  `json:"offre_code"`
+	TailleLimiteTo    int64   `json:"taille_limite_to"`
+	TailleAllouee     int64   `json:"taille_allouee_to"`
+	Versioning        bool    `json:"versioning"`
+	Multisite         bool    `json:"multisite"`
+	ObjectLockJours   int64   `json:"object_lock_jours"`
+	ObjectLockDays    int64   `json:"object_locking_days"`
+	ObjectLockMode    string  `json:"object_lock_mode"`
+	ObjectLockEnabled bool    `json:"object_lock_enabled"`
+	Tags              string  `json:"tags"`
+	Site              *string `json:"site"` // vente par site (0.4.0) : null pour un espace créé avant ce choix
 }
 
 type bucketEnvelope struct {
@@ -127,6 +129,12 @@ func (r *bucketResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				MarkdownDescription: "Immuabilité gérée par votre logiciel de sauvegarde (Veeam, Commvault, Rubrik…) : Object Lock activé SANS rétention par défaut. Exclusif avec object_locking_days. Non modifiable après création.",
 				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.RequiresReplace()},
 			},
+			"site": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				MarkdownDescription: "Code du site DENV-R où l'espace est créé (ex. `NAN-C01`). Absent : le site de stockage en service. Un site en cours d'ouverture, inconnu ou qui ne porte pas le stockage est refusé en clair (400 `site_indisponible`). Non modifiable après création ; vide pour un espace créé avant ce choix.",
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace(), stringplanmodifier.UseStateForUnknown()},
+			},
 		},
 	}
 }
@@ -182,6 +190,13 @@ func (m *bucketResourceModel) applique(b bucketAPI) {
 
 	// Immuabilité « gérée par l'app » = Object Lock activé, mode APP, sans rétention par défaut.
 	m.ImmutabiliteApp = types.BoolValue(b.ObjectLockMode == "APP" || (b.ObjectLockEnabled && lock == 0 && b.ObjectLockMode == ""))
+
+	// Le site DENV-R (0.4.0) : tel que la console le rend ; vide (chaîne vide, connue) pour un espace créé avant ce choix.
+	if b.Site != nil {
+		m.Site = types.StringValue(*b.Site)
+	} else {
+		m.Site = types.StringValue("")
+	}
 }
 
 func (r *bucketResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -212,6 +227,9 @@ func (r *bucketResource) Create(ctx context.Context, req resource.CreateRequest,
 	}
 	if !plan.ImmutabiliteApp.IsNull() && !plan.ImmutabiliteApp.IsUnknown() && plan.ImmutabiliteApp.ValueBool() {
 		body["immutabilite_app"] = true
+	}
+	if !plan.Site.IsNull() && !plan.Site.IsUnknown() && plan.Site.ValueString() != "" {
+		body["site"] = plan.Site.ValueString()
 	}
 
 	var env bucketEnvelope

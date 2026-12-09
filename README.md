@@ -158,3 +158,20 @@ Le détail est dans [RELEASING.md](RELEASING.md), l'historique dans [CHANGELOG.m
 
 [Apache License 2.0](LICENSE). Le code est libre d'être lu, audité, modifié et redistribué ; la marque DENV-R
 reste celle de DENV-R SAS.
+
+## OpenTofu
+
+Le provider se consomme avec OpenTofu exactement comme avec Terraform : même protocole de registre, même source.
+Éprouvé le 8 décembre 2026 depuis un poste Windows : `tofu init` (OpenTofu 1.13) et `terraform init` (Terraform 1.15)
+installent la version 0.3.0 depuis `console.denv-r.com/denvr/denvr`, signature vérifiée (clé 2338ABE1CE3F3990).
+
+```hcl
+terraform {
+  required_providers {
+    denvr = {
+      source  = "console.denv-r.com/denvr/denvr"
+      version = "0.3.0"
+    }
+  }
+}
+```

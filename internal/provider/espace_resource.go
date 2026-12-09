@@ -41,6 +41,7 @@ type espaceResourceModel struct {
 	VLAN            types.Int64  `tfsdk:"vlan"`
 	Cluster         types.Bool   `tfsdk:"cluster"`
 	ConnexionID     types.Int64  `tfsdk:"connexion_id"`
+	Site            types.String `tfsdk:"site"`
 }
 
 // espaceAPI : ce que l'API renvoie pour un espace (sous-ensemble utile au provider).
@@ -58,6 +59,7 @@ type espaceAPI struct {
 	Redirections    []redirectionAPI `json:"redirections"`
 	RedirEtat       string           `json:"redirections_etat"`
 	Machines        []machineAPI     `json:"machines"`
+	Site            *string          `json:"site"` // vente par site (0.4.0)
 }
 
 type espaceEnvelope struct {
@@ -99,6 +101,12 @@ func (r *espaceResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			"cluster":          schema.BoolAttribute{Computed: true, MarkdownDescription: "Vrai si l'espace porte un cluster Kubernetes."},
 			"connexion_id": schema.Int64Attribute{Computed: true,
 				MarkdownDescription: "L'identifiant de la connexion Kubernetes posée par la console sur le cluster (déployez dessus avec `/api/v1/infrastructures/{id}/deploiements/`). Vide pour un réseau seul."},
+			"site": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				MarkdownDescription: "Code du site DENV-R de calcul où l'espace est créé (ex. `NAN-C01`). Absent : le site de calcul en service. Un site en cours d'ouverture est refusé en clair. Non modifiable.",
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace(), stringplanmodifier.UseStateForUnknown()},
+			},
 		},
 	}
 }
@@ -136,6 +144,11 @@ func (m *espaceResourceModel) applique(e espaceAPI) {
 		m.ConnexionID = types.Int64Value(*e.ConnexionID)
 	} else {
 		m.ConnexionID = types.Int64Null()
+	}
+	if e.Site != nil {
+		m.Site = types.StringValue(*e.Site)
+	} else {
+		m.Site = types.StringValue("")
 	}
 }
 
@@ -179,6 +192,9 @@ func (r *espaceResource) Create(ctx context.Context, req resource.CreateRequest,
 	}
 	var env espaceEnvelope
 	body := map[string]any{"code": plan.Code.ValueString(), "taille": plan.Taille.ValueString()}
+	if !plan.Site.IsNull() && !plan.Site.IsUnknown() && plan.Site.ValueString() != "" {
+		body["site"] = plan.Site.ValueString()
+	}
 	if err := r.client.do("POST", "/espaces/", body, &env); err != nil {
 		resp.Diagnostics.AddError("Demande d'espace refusée", err.Error())
 		return

@@ -41,6 +41,10 @@ output "espace_connexion_kubernetes" {
 - `code` (String) Le nom de l'espace sur le socle : 3 à 16 caractères, minuscules et chiffres, commençant par une lettre. Non modifiable.
 - `taille` (String) `S`, `M`, `L` (cluster Kubernetes de 3 nœuds) ou `VPC` (réseau privé seul). Les tailles au tarif se lisent sur `GET /api/v1/espaces/`. Non modifiable.
 
+### Optional
+
+- `site` (String) Code du site DENV-R de calcul où l'espace est créé (ex. `NAN-C01`). Absent : le site de calcul en service. Un site en cours d'ouverture est refusé en clair. Non modifiable.
+
 ### Read-Only
 
 - `adresse_publique` (String) L'adresse IPv4 publique de l'espace (80, 443 et 6443 publiés vers le cluster ; les autres ports via `denvr_redirections`).

@@ -58,6 +58,7 @@ resource "denvr_bucket" "repo_veeam" {
 - `multisite` (Boolean) Réplication multi-sites. Non modifiable après création.
 - `object_lock_mode` (String) Mode WORM : GOVERNANCE (défaut) ou COMPLIANCE (irréversible). Non modifiable après création.
 - `object_locking_days` (Number) Verrouillage WORM en jours (0 = désactivé). Non modifiable après création.
+- `site` (String) Code du site DENV-R où l'espace est créé (ex. `NAN-C01`). Absent : le site de stockage en service. Un site en cours d'ouverture, inconnu ou qui ne porte pas le stockage est refusé en clair (400 `site_indisponible`). Non modifiable après création ; vide pour un espace créé avant ce choix.
 - `tags` (String) Tags libres.
 - `taille_to` (Number) Quota alloué en To.
 - `versioning` (Boolean) Versioning activé.
