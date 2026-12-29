@@ -175,7 +175,7 @@ func (r *machineResource) Update(ctx context.Context, req resource.UpdateRequest
 }
 
 func (r *machineResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	// 8/12/2026 : terraform destroy DÉTRUIT la machine sur le socle (disques compris, facturation arrêtée à l'heure), par le même
+	// 8/12/2026 : terraform destroy détruit la machine sur le socle (disques compris, facturation arrêtée à l'heure), par le même
 	// chemin que la console et la CLI ; une machine déjà retirée (404) ne fait pas échouer la destruction.
 	var state machineResourceModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)

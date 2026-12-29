@@ -3,6 +3,10 @@
 Les versions suivent `MAJEUR.MINEUR.CORRECTIF`. Une version publiée ne se réécrit jamais :
 un correctif donne une nouvelle version.
 
+## 0.4.1 — 29 décembre 2026
+
+- Textes : le préfixe des jetons d'API est `dnvr_` (la documentation et les exemples disaient `dvr_`) ; libellés des attributs relus (plus de majuscule accentuée, « conformité » écrit en toutes lettres). Aucun changement de comportement ni de schéma.
+
 ## 0.4.0 — 9 décembre 2026
 
 - Vente par site : `denvr_bucket` et `denvr_espace` acceptent `site` (le code d'un site DENV-R en service, ex. `NAN-C01`) ; absent, la console prend le site en service pour cette famille. Un site en cours d'ouverture, inconnu ou qui ne porte pas la fonction est refusé en clair (`400 site_indisponible`). L'attribut se lit sur tout espace ; vide pour un espace créé avant ce choix. Changer de site remplace la ressource.

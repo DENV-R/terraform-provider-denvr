@@ -10,7 +10,7 @@ terraform {
 # DENVR_API_URL et DENVR_TOKEN (recommandé : ne pas écrire le jeton en clair).
 provider "denvr" {
   url = "https://console.denv-r.com"
-  # token = "dvr_xxx"   # sinon export DENVR_TOKEN=...
+  # token = "dnvr_xxx"   # sinon export DENVR_TOKEN=...
 }
 
 resource "denvr_bucket" "archives" {

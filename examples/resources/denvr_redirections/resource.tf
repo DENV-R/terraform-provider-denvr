@@ -1,4 +1,4 @@
-# Les ports publiés depuis l'adresse publique de l'espace vers ses machines : la liste COMPLÈTE,
+# Les ports publiés depuis l'adresse publique de l'espace vers ses machines : la liste complète,
 # appliquée à chaud sur les deux passerelles. Jamais le port public 22 ; 80, 443 et 6443 sont
 # réservés au cluster quand l'espace en a un.
 resource "denvr_redirections" "prod" {

@@ -39,12 +39,12 @@ func (p *denvrProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp
 		Attributes: map[string]schema.Attribute{
 			"url": schema.StringAttribute{
 				Optional:            true,
-				MarkdownDescription: "URL de la console DENV-R (ex. `https://console.denv-r.com`). À défaut, variable d'environnement `DENVR_API_URL`.",
+				MarkdownDescription: "URL de la console DENV-R (ex. `https://console.denv-r.com`). A défaut, variable d'environnement `DENVR_API_URL`.",
 			},
 			"token": schema.StringAttribute{
 				Optional:            true,
 				Sensitive:           true,
-				MarkdownDescription: "Jeton d'accès (Bearer) de portée `read-write`. À défaut, variable d'environnement `DENVR_TOKEN`.",
+				MarkdownDescription: "Jeton d'accès (Bearer) de portée `read-write`. A défaut, variable d'environnement `DENVR_TOKEN`.",
 			},
 		},
 	}

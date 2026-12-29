@@ -21,7 +21,7 @@ resource "denvr_bucket" "archives" {
   tags      = "SAUVEGARDE"
 }
 
-# Un coffre immuable (WORM) : rétention verrouillée 10 ans, mode CONFORMITÉ
+# Un coffre immuable (WORM) : rétention verrouillée 10 ans, mode conformité (COMPLIANCE)
 # (irréversible : modifier le mode force un remplacement de la ressource).
 resource "denvr_bucket" "coffre" {
   nom                 = "coffre-legal"

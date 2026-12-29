@@ -24,7 +24,7 @@ terraform {
 # DENVR_TOKEN (recommandé : ne pas écrire le jeton en clair dans le code).
 provider "denvr" {
   url = "https://console.denv-r.com"
-  # token = "dvr_xxx"
+  # token = "dnvr_xxx"
 }
 ```
 
@@ -33,5 +33,5 @@ provider "denvr" {
 
 ### Optional
 
-- `token` (String, Sensitive) Jeton d'accès (Bearer) de portée `read-write`. À défaut, variable d'environnement `DENVR_TOKEN`.
-- `url` (String) URL de la console DENV-R (ex. `https://console.denv-r.com`). À défaut, variable d'environnement `DENVR_API_URL`.
+- `token` (String, Sensitive) Jeton d'accès (Bearer) de portée `read-write`. A défaut, variable d'environnement `DENVR_TOKEN`.
+- `url` (String) URL de la console DENV-R (ex. `https://console.denv-r.com`). A défaut, variable d'environnement `DENVR_API_URL`.

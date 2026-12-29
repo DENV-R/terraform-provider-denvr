@@ -8,14 +8,14 @@ description: |-
 
 # denvr_redirections (Resource)
 
-Les ports publiés depuis l'adresse publique d'un `denvr_espace` vers ses machines. DÉCLARATIF : cette ressource porte la liste COMPLÈTE ; elle est envoyée entière au socle et appliquée à chaud sur les deux passerelles (moins d'une minute), ou refusée en bloc. Une seule ressource par espace. `terraform destroy` referme tout (liste vide).
+Les ports publiés depuis l'adresse publique d'un `denvr_espace` vers ses machines. Déclaratif : cette ressource porte la liste complète ; elle est envoyée entière au socle et appliquée à chaud sur les deux passerelles (moins d'une minute), ou refusée en bloc. Une seule ressource par espace. `terraform destroy` referme tout (liste vide).
 
 Règles du socle, vérifiées avant l'envoi : `tcp` ou `udp` ; ports 1 à 65535 ; le port public 22 jamais, ni 80, 443 et 6443 si l'espace a un cluster ; cible dans le réseau privé de l'espace, de .20 à .249 ; un couple proto/port public une seule fois ; 20 au plus.
 
 ## Example Usage
 
 ```terraform
-# Les ports publiés depuis l'adresse publique de l'espace vers ses machines : la liste COMPLÈTE,
+# Les ports publiés depuis l'adresse publique de l'espace vers ses machines : la liste complète,
 # appliquée à chaud sur les deux passerelles. Jamais le port public 22 ; 80, 443 et 6443 sont
 # réservés au cluster quand l'espace en a un.
 resource "denvr_redirections" "prod" {

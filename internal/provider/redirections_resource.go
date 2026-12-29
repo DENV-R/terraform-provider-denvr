@@ -20,7 +20,7 @@ var (
 	_ resource.ResourceWithImportState = &redirectionsResource{}
 )
 
-// NewRedirectionsResource : la liste COMPLÈTE des ports publiés d'un espace (déclaratif, comme le socle).
+// NewRedirectionsResource : la liste complète des ports publiés d'un espace (déclaratif, comme le socle).
 func NewRedirectionsResource() resource.Resource {
 	return &redirectionsResource{}
 }
@@ -56,8 +56,8 @@ func (r *redirectionsResource) Metadata(_ context.Context, req resource.Metadata
 
 func (r *redirectionsResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Les ports publiés depuis l'adresse publique d'un `denvr_espace` vers ses machines. DÉCLARATIF : cette ressource porte la " +
-			"liste COMPLÈTE ; elle est envoyée entière au socle et appliquée à chaud sur les deux passerelles (moins d'une minute), ou refusée en bloc. " +
+		MarkdownDescription: "Les ports publiés depuis l'adresse publique d'un `denvr_espace` vers ses machines. Déclaratif : cette ressource porte la " +
+			"liste complète ; elle est envoyée entière au socle et appliquée à chaud sur les deux passerelles (moins d'une minute), ou refusée en bloc. " +
 			"Une seule ressource par espace. `terraform destroy` referme tout (liste vide).\n\n" +
 			"Règles du socle, vérifiées avant l'envoi : `tcp` ou `udp` ; ports 1 à 65535 ; le port public 22 jamais, ni 80, 443 et 6443 si l'espace " +
 			"a un cluster ; cible dans le réseau privé de l'espace, de .20 à .249 ; un couple proto/port public une seule fois ; 20 au plus.",
